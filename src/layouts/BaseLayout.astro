@@ -8,7 +8,7 @@ interface Props {
   description?: string;
 }
 
-const { title, description = 'tech blog — 1인 운영자, FE 중심 풀스택' } = Astro.props;
+const { title, description = 'Full-stack developer building AI and automation tools for engineering work.' } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -25,6 +25,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <meta property="og:description" content={description} />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:url" content={canonicalURL} />
+  <meta property="og:site_name" content="SupaKang" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="alternate" type="application/rss+xml" title="SupaKang" href="/rss.xml" />
+  <link rel="sitemap" href="/sitemap.xml" />
   <meta name="generator" content={Astro.generator} />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="theme-color" content="#3158f5" />

@@ -2,60 +2,66 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostCard from '../components/PostCard.astro';
-import { projects } from '../data/projects';
-import { getCollection } from 'astro:content';
+import { getPosts, getProjects } from '../lib/content';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
-
-const featuredProjectSlugs = new Set([
-  'hourly-rainfall-calculator',
-  'sunlight-analysis',
-  'slope-calculator',
-]);
-const internalProducts = projects.filter(project => featuredProjectSlugs.has(project.slug));
+const posts = (await getPosts()).slice(0, 4);
+const featuredProjects = (await getProjects()).filter(project => project.data.featured).slice(0, 3);
 const postVisuals = ['visual-ai', 'visual-workflow', 'visual-cad', 'visual-sun'];
-const decoratedPosts = posts.map((post, index) => ({
-  post,
-  visual: postVisuals[index % postVisuals.length],
-}));
 
+const steps = [
+  { label: '01', title: 'Find', line: 'Sit with the people doing the work and find the repeated, error-prone steps.' },
+  { label: '02', title: 'Build', line: 'Turn those steps into tools, automations, and AI-assisted workflows.' },
+  { label: '03', title: 'Deploy', line: 'Ship to the people who use it, not to a demo folder.' },
+  { label: '04', title: 'Adopt', line: 'Document, measure, and iterate until the tool is part of the routine.' },
+];
 ---
 <BaseLayout
-  title="SupaKang | AI-native product log"
-  description="AI-native product builder working on internal construction and environmental engineering tools."
+  title="SupaKang | Forward-deployed engineer for AI and automation"
+  description="Full-stack developer turning environmental and construction engineering work into deployed AI and automation tools."
 >
   <section class="hero">
     <div class="hero-copy">
-      <div class="eyebrow">AI-native product builder</div>
-      <h1>Turning domain workflows into internal software.</h1>
+      <div class="eyebrow">Forward-deployed engineer · AI transformation</div>
+      <h1>Field problems in, deployed software out.</h1>
       <p class="hero-lede text-secondary">
-        I build practical tools for construction and environmental engineering as a full-stack developer,
-        integrating multi-agent AI workflows.
+        Full-stack developer at an environmental and construction engineering firm. I find the slow,
+        repetitive parts of engineering work and replace them with AI and automation tools, from the
+        first requirement to deployment.
       </p>
+      <div class="hero-actions">
+        <a href="/projects/" class="btn-primary">See case studies</a>
+        <a href="/about/#contact" class="btn-ghost">Contact</a>
+      </div>
     </div>
 
-    <aside class="hero-panel surface-card" aria-label="Current build focus">
-      <div class="panel-copy">
-        <div class="panel-kicker">Current system</div>
-        <div class="panel-title">Internal workflow tools</div>
-      </div>
+    <aside class="hero-panel surface-card" aria-label="How I work">
+      <div class="panel-kicker">How I work</div>
+      <ol class="step-list">
+        {steps.map(step => (
+          <li>
+            <span class="step-label">{step.label}</span>
+            <div>
+              <strong>{step.title}</strong>
+              <p>{step.line}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </aside>
   </section>
 
   <section class="section">
     <div class="section-header">
       <div>
-        <div class="eyebrow">Internal products</div>
-        <h2>Built around real office work</h2>
+        <div class="eyebrow">Case studies</div>
+        <h2>Built around real engineering work</h2>
       </div>
       <a href="/projects/" class="section-link">All projects</a>
     </div>
 
     <div class="product-grid">
-      {internalProducts.map(project => (
-        <ProjectCard project={project} href={`/projects/#${project.slug}`} headingLevel="h3" />
+      {featuredProjects.map(project => (
+        <ProjectCard project={project} headingLevel="h3" />
       ))}
     </div>
   </section>
@@ -63,8 +69,8 @@ const decoratedPosts = posts.map((post, index) => ({
   <section class="section">
     <div class="section-header">
       <div>
-        <div class="eyebrow">Articles and Insights</div>
-        <h2>Articles and Insights</h2>
+        <div class="eyebrow">Writing</div>
+        <h2>Build logs and notes</h2>
       </div>
       <a href="/blog/" class="section-link">All posts</a>
     </div>
@@ -73,11 +79,22 @@ const decoratedPosts = posts.map((post, index) => ({
       <p class="text-secondary">No posts yet.</p>
     ) : (
       <div class="post-grid">
-        {decoratedPosts.map(({ post, visual }) => (
-          <PostCard post={post} visual={visual} headingLevel="h3" />
+        {posts.map((post, index) => (
+          <PostCard post={post} visual={postVisuals[index % postVisuals.length]} headingLevel="h3" />
         ))}
       </div>
     )}
+  </section>
+
+  <section class="section cta surface-card">
+    <div>
+      <div class="eyebrow">Get in touch</div>
+      <h2>Have a workflow that should be software?</h2>
+    </div>
+    <div class="hero-actions">
+      <a href="/about/#contact" class="btn-primary">Contact</a>
+      <a href="/rss.xml" class="btn-ghost">RSS</a>
+    </div>
   </section>
 </BaseLayout>
 
@@ -125,18 +142,67 @@ const decoratedPosts = posts.map((post, index) => ({
     padding: 28px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: 24px;
     color: #ffffff;
     border: 0;
     background:
-      linear-gradient(180deg, rgba(8, 12, 18, 0.08), rgba(8, 12, 18, 0.72)),
-      url("https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80") center / cover no-repeat;
+      radial-gradient(circle at 85% 10%, rgba(49, 88, 245, 0.55), transparent 45%),
+      radial-gradient(circle at 10% 95%, rgba(20, 147, 95, 0.35), transparent 40%),
+      var(--color-midnight-oil);
     box-shadow: 0 26px 58px rgba(24, 25, 29, 0.15);
-    isolation: isolate;
   }
 
-  .panel-copy {
-    max-width: 260px;
+  .step-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 18px;
+  }
+
+  .step-list li {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 12px;
+    margin: 0;
+  }
+
+  .step-label {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.55);
+    padding-top: 3px;
+  }
+
+  .step-list strong {
+    font-size: 18px;
+  }
+
+  .step-list p {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .cta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 36px;
+  }
+
+  .cta .hero-actions {
+    margin-top: 0;
   }
 
   .panel-kicker {
@@ -146,11 +212,6 @@ const decoratedPosts = posts.map((post, index) => ({
     text-transform: uppercase;
   }
 
-  .panel-title {
-    margin-top: 12px;
-    font-size: 24px;
-    line-height: 1.2;
-  }
 
   .section {
     margin: 90px 0;
@@ -212,6 +273,12 @@ const decoratedPosts = posts.map((post, index) => ({
 
     .hero-lede {
       font-size: 16px;
+    }
+
+    .cta {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 24px;
     }
 
     .section-header {

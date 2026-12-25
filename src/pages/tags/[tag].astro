@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, tagSlug, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const byTag = new Map<string, { name: string; posts: Post[] }>();
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = tagSlug(tag);
+      const group = byTag.get(slug) ?? { name: tag, posts: [] };
+      group.posts.push(post);
+      byTag.set(slug, group);
+    }
+  }
+  return [...byTag].map(([tag, group]) => ({ params: { tag }, props: group }));
+}
+
+const { name, posts } = Astro.props;
+const visuals = ['visual-ai', 'visual-workflow', 'visual-cad', 'visual-sun'];
+---
+<BaseLayout title={`#${name} | SupaKang`} description={`Posts tagged ${name}.`}>
+  <section class="tag-board">
+    <a href="/blog/" class="back-link">← All posts</a>
+    <h1>#{name}</h1>
+    <p class="text-secondary">{posts.length} post{posts.length === 1 ? '' : 's'}</p>
+    <div class="grid">
+      {posts.map((post, index) => <PostCard post={post} visual={visuals[index % visuals.length]} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tag-board {
+    display: grid;
+    gap: 12px;
+    padding-bottom: 34px;
+  }
+
+  .back-link {
+    color: var(--color-signal-cyan);
+    font-weight: 750;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

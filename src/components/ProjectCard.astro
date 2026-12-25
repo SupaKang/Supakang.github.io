@@ -1,26 +1,18 @@
 ---
-import type { Project } from '../data/projects';
+import type { ProjectEntry } from '../lib/content';
 
 interface Props {
-  project: Project;
+  project: ProjectEntry;
   href?: string;
-  external?: boolean;
   filterable?: boolean;
   headingLevel?: 'h2' | 'h3';
 }
 
-const {
-  project,
-  href,
-  external,
-  filterable = false,
-  headingLevel = 'h2',
-} = Astro.props;
-
-const cardHref = href ?? project.href;
-const isExternal = external ?? project.external;
+const { project: entry, href, filterable = false, headingLevel = 'h2' } = Astro.props;
+const project = { slug: entry.id, ...entry.data, meta: entry.data.summary };
+const cardHref = href ?? `/projects/${entry.id}/`;
 const HeadingTag = headingLevel;
-const searchText = `${project.name} ${project.category} ${project.meta}`.toLocaleLowerCase();
+const searchText = `${project.name} ${project.category} ${project.meta} ${project.stack.join(' ')}`.toLocaleLowerCase();
 const filterAttributes = filterable
   ? {
       'data-project-card': '',
@@ -30,44 +22,23 @@ const filterAttributes = filterable
   : {};
 ---
 
-{cardHref ? (
-  <a
-    id={project.slug}
-    href={cardHref}
-    class:list={['project-card', project.visual]}
-    target={isExternal ? '_blank' : undefined}
-    rel={isExternal ? 'noopener' : undefined}
-    {...filterAttributes}
-  >
-    <span class="card-category">{project.category}</span>
-    <div class="visual-layer" aria-hidden="true">
-      <span class="visual-chip chip-one"></span>
-      <span class="visual-chip chip-two"></span>
-      <span class="visual-chip chip-three"></span>
-    </div>
-    <div class="card-content">
-      <HeadingTag>{project.name}</HeadingTag>
-      <div class="card-meta">{project.meta}</div>
-    </div>
-  </a>
-) : (
-  <article
-    id={project.slug}
-    class:list={['project-card', project.visual]}
-    {...filterAttributes}
-  >
-    <span class="card-category">{project.category}</span>
-    <div class="visual-layer" aria-hidden="true">
-      <span class="visual-chip chip-one"></span>
-      <span class="visual-chip chip-two"></span>
-      <span class="visual-chip chip-three"></span>
-    </div>
-    <div class="card-content">
-      <HeadingTag>{project.name}</HeadingTag>
-      <div class="card-meta">{project.meta}</div>
-    </div>
-  </article>
-)}
+<a
+  id={project.slug}
+  href={cardHref}
+  class:list={['project-card', project.visual]}
+  {...filterAttributes}
+>
+  <span class="card-category">{project.category}</span>
+  <div class="visual-layer" aria-hidden="true">
+    <span class="visual-chip chip-one"></span>
+    <span class="visual-chip chip-two"></span>
+    <span class="visual-chip chip-three"></span>
+  </div>
+  <div class="card-content">
+    <HeadingTag>{project.name}</HeadingTag>
+    <div class="card-meta">{project.meta}</div>
+  </div>
+</a>
 
 <style>
   .project-card {

@@ -1,8 +1,8 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { readMinutes, type Post } from '../lib/content';
 
 interface Props {
-  post: CollectionEntry<'blog'>;
+  post: Post;
   visual: string;
   filterable?: boolean;
   searchText?: string;
@@ -43,11 +43,11 @@ function formatDate(date: Date) {
     <span class="visual-chip chip-three"></span>
   </div>
   <div class="card-content">
-    <HeadingTag>{post.data.title}</HeadingTag>
+    <HeadingTag>{post.data.draft && '[Draft] '}{post.data.title}</HeadingTag>
     <div class="card-meta">
       <span>{formatDate(post.data.pubDate)}</span>
       <span class="meta-divider">|</span>
-      <span>{post.data.readMin ?? '-'} Min Read</span>
+      <span>{readMinutes(post)} Min Read</span>
       {post.data.project && (
         <>
           <span class="meta-divider">|</span>
