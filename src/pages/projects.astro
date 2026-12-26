@@ -1,14 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { filters, projects } from '../data/projects';
+import { getProjects } from '../lib/content';
+import { projectCategories } from '../content.config';
+
+const projects = await getProjects();
+const filters = ['All', ...projectCategories.filter(category => projects.some(project => project.data.category === category))];
 
 function countFor(filter: string) {
   if (filter === 'All') return projects.length;
-  return projects.filter(project => project.category === filter).length;
+  return projects.filter(project => project.data.category === filter).length;
 }
 ---
-<BaseLayout title="Projects | SupaKang" description="Projects by SupaKang.">
+<BaseLayout title="Projects | SupaKang" description="Case studies and open source projects by SupaKang.">
   <section class="project-board">
     <h1 class="sr-only">Projects</h1>
 

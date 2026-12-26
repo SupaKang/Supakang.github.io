@@ -1,12 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
-import { getCollection } from 'astro:content';
+import { getPosts } from '../../lib/content';
+import { postCategories } from '../../content.config';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const categories = ['All', 'AI Workflow', 'Internal Tools', 'Construction Tech', 'GIS / CAD / DXF', 'Build Log', 'Postmortem'];
+const posts = await getPosts();
+const categories = ['All', ...postCategories];
 const visuals = ['visual-ai', 'visual-workflow', 'visual-cad', 'visual-sun', 'visual-rain', 'visual-system'];
 
 function countFor(category: string) {

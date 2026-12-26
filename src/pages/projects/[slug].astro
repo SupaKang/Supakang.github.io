@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { render } from 'astro:content';
+import { getPosts, getProjects } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map(project => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+
+const caseSections = [
+  { label: 'Problem', body: data.problem },
+  { label: 'Approach', body: data.approach },
+  { label: 'Outcome', body: data.outcome },
+].filter(section => section.body);
+
+const facts = [
+  { label: 'Role', value: data.role },
+  { label: 'Period', value: data.period },
+].filter(fact => fact.value);
+
+const relatedPosts = (await getPosts())
+  .filter(post => post.data.tags.some(tag => tag.toLowerCase() === data.name.toLowerCase()))
+  .slice(0, 3);
+---
+<BaseLayout title={`${data.name} | SupaKang`} description={data.summary}>
+  <article class="case-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/projects/">Projects</a>
+      <span>/</span>
+      <span>{data.category}</span>
+    </nav>
+
+    <header class="case-header">
+      <span class="pill cyan">{data.category}</span>
+      <h1>{data.draft && '[Draft] '}{data.name}</h1>
+      <p class="lede text-secondary">{data.summary}</p>
+
+      {(facts.length > 0 || data.stack.length > 0) && (
+        <dl class="facts">
+          {facts.map(fact => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+          {data.stack.length > 0 && (
+            <div>
+              <dt>Stack</dt>
+              <dd class="stack">{data.stack.map(item => <span class="pill">{item}</span>)}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {(data.repo || data.demo) && (
+        <div class="links">
+          {data.demo && <a href={data.demo} class="btn-primary">Open</a>}
+          {data.repo && <a href={data.repo} class="btn-ghost" target="_blank" rel="noopener">Source on GitHub</a>}
+        </div>
+      )}
+    </header>
+
+    {caseSections.length > 0 && (
+      <section class="case-grid">
+        {caseSections.map(section => (
+          <div class="case-card surface-card">
+            <h2>{section.label}</h2>
+            <p>{section.body}</p>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <div class="content">
+      <Content />
+    </div>
+
+    {relatedPosts.length > 0 && (
+      <section class="related">
+        <h2>Related posts</h2>
+        <ul>
+          {relatedPosts.map(post => <li><a href={`/blog/${post.id}/`}>{post.data.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <a href="/projects/" class="back-link">← All projects</a>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-shell {
+    max-width: 1040px;
+    margin: 28px auto 72px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    gap: 8px;
+    color: var(--color-dim-gray);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  .case-header {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .case-header h1 {
+    font-size: clamp(36px, 5vw, 60px);
+  }
+
+  .lede {
+    font-size: 19px;
+    max-width: 760px;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin: 12px 0 0;
+  }
+
+  .facts dt {
+    color: var(--color-dim-gray);
+    font-size: 12px;
+    font-weight: 750;
+    text-transform: uppercase;
+  }
+
+  .facts dd {
+    margin: 6px 0 0;
+    font-weight: 650;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 44px;
+  }
+
+  .case-card {
+    padding: 24px;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .case-card h2 {
+    color: var(--color-signal-cyan);
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .case-card p {
+    color: var(--color-ink-soft);
+    line-height: 1.7;
+  }
+
+  .content {
+    margin-top: 32px;
+    max-width: 760px;
+    line-height: 1.75;
+    color: var(--color-ink-soft);
+  }
+
+  .content:empty {
+    display: none;
+  }
+
+  .content :global(h2) {
+    margin: 32px 0 12px;
+  }
+
+  .content :global(p) {
+    margin: 12px 0;
+  }
+
+  .related {
+    margin-top: 48px;
+  }
+
+  .related h2 {
+    font-size: 20px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 48px;
+    color: var(--color-signal-cyan);
+    font-weight: 750;
+  }
+</style>
