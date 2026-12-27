@@ -5,7 +5,7 @@ import { getPosts } from '../../lib/content';
 import { postCategories } from '../../content.config';
 
 const posts = await getPosts();
-const categories = ['All', ...postCategories];
+const categories = ['All', ...postCategories.filter(category => posts.some(post => post.data.category === category))];
 const visuals = ['visual-ai', 'visual-workflow', 'visual-cad', 'visual-sun', 'visual-rain', 'visual-system'];
 
 function countFor(category: string) {

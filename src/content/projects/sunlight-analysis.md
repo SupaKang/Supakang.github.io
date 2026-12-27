@@ -1,7 +1,7 @@
 ---
 name: Sunlight Analysis
 summary: Sunlight review engineers can explain to reviewers
-category: GIS / CAD
+category: Internal Tools
 order: 2
 featured: true
 visual: visual-sun
@@ -10,4 +10,4 @@ stack: ["C#", .NET 8, Python, SketchUp plugin]
 # TODO: period, problem, approach, outcome 채우기. 회사 코드·고객 정보 제외.
 ---
 
-Internal tool for an environmental engineering team.
+Internal tool for an engineering team.
