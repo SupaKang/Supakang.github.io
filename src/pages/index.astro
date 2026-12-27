@@ -7,55 +7,25 @@ import { getPosts, getProjects } from '../lib/content';
 const posts = (await getPosts()).slice(0, 4);
 const featuredProjects = (await getProjects()).filter(project => project.data.featured).slice(0, 3);
 const postVisuals = ['visual-ai', 'visual-workflow', 'visual-cad', 'visual-sun'];
-
-const steps = [
-  { label: '01', title: 'Find', line: 'Sit with the people doing the work and find the repeated, error-prone steps.' },
-  { label: '02', title: 'Build', line: 'Turn those steps into tools, automations, and AI-assisted workflows.' },
-  { label: '03', title: 'Deploy', line: 'Ship to the people who use it, not to a demo folder.' },
-  { label: '04', title: 'Adopt', line: 'Document, measure, and iterate until the tool is part of the routine.' },
-];
 ---
 <BaseLayout
-  title="SupaKang | Forward-deployed engineer for AI and automation"
-  description="Full-stack developer turning environmental and construction engineering work into deployed AI and automation tools."
+  title="SupaKang | Full-stack developer"
+  description="Full-stack developer building AI and automation tools for environmental and construction engineering."
 >
   <section class="hero">
-    <div class="hero-copy">
-      <div class="eyebrow">Forward-deployed engineer · AI transformation</div>
-      <h1>Field problems in, deployed software out.</h1>
-      <p class="hero-lede text-secondary">
-        Full-stack developer at an environmental and construction engineering firm. I find the slow,
-        repetitive parts of engineering work and replace them with AI and automation tools, from the
-        first requirement to deployment.
-      </p>
-      <div class="hero-actions">
-        <a href="/projects/" class="btn-primary">See case studies</a>
-        <a href="/about/#contact" class="btn-ghost">Contact</a>
-      </div>
+    <h1>Full-stack developer</h1>
+    <p class="hero-lede text-secondary">
+      AI and automation tools for environmental and construction engineering.
+    </p>
+    <div class="hero-actions">
+      <a href="/projects/" class="btn-primary">Projects</a>
+      <a href="/about/#contact" class="btn-ghost">Contact</a>
     </div>
-
-    <aside class="hero-panel surface-card" aria-label="How I work">
-      <div class="panel-kicker">How I work</div>
-      <ol class="step-list">
-        {steps.map(step => (
-          <li>
-            <span class="step-label">{step.label}</span>
-            <div>
-              <strong>{step.title}</strong>
-              <p>{step.line}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </aside>
   </section>
 
   <section class="section">
     <div class="section-header">
-      <div>
-        <div class="eyebrow">Case studies</div>
-        <h2>Built around real engineering work</h2>
-      </div>
+      <h2>Projects</h2>
       <a href="/projects/" class="section-link">All projects</a>
     </div>
 
@@ -68,10 +38,7 @@ const steps = [
 
   <section class="section">
     <div class="section-header">
-      <div>
-        <div class="eyebrow">Writing</div>
-        <h2>Build logs and notes</h2>
-      </div>
+      <h2>Writing</h2>
       <a href="/blog/" class="section-link">All posts</a>
     </div>
 
@@ -85,42 +52,11 @@ const steps = [
       </div>
     )}
   </section>
-
-  <section class="section cta surface-card">
-    <div>
-      <div class="eyebrow">Get in touch</div>
-      <h2>Have a workflow that should be software?</h2>
-    </div>
-    <div class="hero-actions">
-      <a href="/about/#contact" class="btn-primary">Contact</a>
-      <a href="/rss.xml" class="btn-ghost">RSS</a>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
-    gap: 30px;
-    align-items: stretch;
-    margin: 36px 0 86px;
-  }
-
-  .hero-copy {
-    min-height: 390px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 36px 0;
-  }
-
-  .eyebrow {
-    margin-bottom: 12px;
-    color: var(--color-signal-cyan);
-    font-size: 13px;
-    font-weight: 750;
-    text-transform: uppercase;
+    margin: 72px 0 86px;
   }
 
   .hero h1 {
@@ -135,83 +71,12 @@ const steps = [
     font-size: 18px;
   }
 
-  .hero-panel {
-    position: relative;
-    overflow: hidden;
-    min-height: 430px;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-    color: #ffffff;
-    border: 0;
-    background:
-      radial-gradient(circle at 85% 10%, rgba(49, 88, 245, 0.55), transparent 45%),
-      radial-gradient(circle at 10% 95%, rgba(20, 147, 95, 0.35), transparent 40%),
-      var(--color-midnight-oil);
-    box-shadow: 0 26px 58px rgba(24, 25, 29, 0.15);
-  }
-
-  .step-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 18px;
-  }
-
-  .step-list li {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 12px;
-    margin: 0;
-  }
-
-  .step-label {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.55);
-    padding-top: 3px;
-  }
-
-  .step-list strong {
-    font-size: 18px;
-  }
-
-  .step-list p {
-    margin-top: 4px;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 14px;
-    line-height: 1.55;
-  }
-
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 28px;
   }
-
-  .cta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-    padding: 36px;
-  }
-
-  .cta .hero-actions {
-    margin-top: 0;
-  }
-
-  .panel-kicker {
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
-    font-weight: 750;
-    text-transform: uppercase;
-  }
-
 
   .section {
     margin: 90px 0;
@@ -243,14 +108,9 @@ const steps = [
   }
 
   @media (max-width: 980px) {
-    .hero,
     .product-grid,
     .post-grid {
       grid-template-columns: 1fr;
-    }
-
-    .hero-copy {
-      min-height: 300px;
     }
 
     .hero h1 {
@@ -273,12 +133,6 @@ const steps = [
 
     .hero-lede {
       font-size: 16px;
-    }
-
-    .cta {
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 24px;
     }
 
     .section-header {
