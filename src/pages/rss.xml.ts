@@ -13,6 +13,6 @@ export const GET: APIRoute = async ({ site }) => {
       return `<item><title>${escape(post.data.title)}</title><link>${link}</link><guid>${link}</guid><pubDate>${post.data.pubDate.toUTCString()}</pubDate><description>${escape(post.data.description)}</description>${post.data.tags.map(tag => `<category>${escape(tag)}</category>`).join('')}</item>`;
     })
     .join('');
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>SupaKang</title><link>${base.href}</link><description>Build logs and notes on AI and automation for engineering work.</description><language>ko</language>${items}</channel></rss>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>SupaKang</title><link>${base.href}</link><description>Build logs and notes on AX, automation and AI workflows.</description><language>ko</language>${items}</channel></rss>`;
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 };
