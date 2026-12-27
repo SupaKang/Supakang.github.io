@@ -8,7 +8,7 @@ draft: true # 문구를 채운 뒤 이 줄을 지우면 게시됩니다
 visual: visual-workflow
 role: ""
 period: ""
-stack: []
+stack: [Python, Selenium, Public data APIs, Gemini API]
 problem: ""
 approach: ""
 outcome: ""
