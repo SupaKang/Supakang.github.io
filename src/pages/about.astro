@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { socialLinks } from '../lib/social';
 
 const contactLinks = [
   { label: 'Email', value: 'seankangster@gmail.com', href: 'mailto:seankangster@gmail.com' },
   { label: 'X', value: '@supakng1996', href: 'https://twitter.com/supakng1996' },
-  { label: 'LinkedIn', value: 'Sunku Kang', href: 'https://www.linkedin.com/in/sunku-kang-7b549927b/' },
-  { label: 'GitHub', value: 'SupaKang', href: 'https://github.com/SupaKang' },
+  ...socialLinks,
 ];
 
 const backgroundParagraphs = [
