@@ -8,7 +8,7 @@ Public URL: https://supakang.github.io/
 
 | 경로 | 내용 |
 |---|---|
-| `/` | 소개, 일하는 방식, 대표 케이스 스터디, 최근 글 |
+| `/` | 소개, 대표 프로젝트, 최근 글 |
 | `/projects/` · `/projects/{slug}/` | 프로젝트 목록 · 케이스 스터디(Problem / Approach / Outcome) |
 | `/blog/` · `/blog/{slug}/` | 글 목록 · 본문(목차, 태그, 이전/다음 글) |
 | `/tags/{tag}/` | 태그별 글 |

@@ -2,13 +2,10 @@
 title: "Notion MCP 로 devlog 자동화 인프라 절반 폐기한 회고"
 description: "Anthropic 공식 Notion MCP 가 등장하면서 spec v3 의 Python 자동화 인프라가 절반 폐기됐다. 셀프 리뷰 13건과 cross-LLM 외부 검증 8건을 거쳐 짠 인프라가 외부 도구 한 줄로 무용해진 순간, 도메인을 인프라와 분리 설계한 v3 의 lineage 가 그대로 v4 단순화를 가능하게 했다는 회고."
 pubDate: 2026-05-19
-project: "HRC"
 tags: ["Notion MCP", "devlog 자동화", "Claude Code", "인프라 단순화", "cross-project"]
 keyword: "Notion MCP devlog 자동화"
 charCount: 7173
 readMin: 14
-sourceDevlog: "devlogs/HRC/20260519.md"
-notionUrl: "https://www.notion.so/365f17bd6ac881d8acdfeed9883e0d26"
 ---
 
 ## claude mcp add 한 줄과 사라진 Python 300줄
@@ -48,14 +45,14 @@ notion: https://mcp.notion.com/mcp (HTTP) - ✓ Connected
 
 본격 작업은 Phase 0 4건 통과로 시작했다. R0-A 는 `claude mcp list` 출력에 `notion ✓ Connected` 가 뜨는지 확인. OAuth prompt 없이 즉시 가용 상태였다. R0-B 는 가용 MCP 툴 14종을 본 spec §10 의 4 용도 (search / create-pages / update-page / fetch) 에 매핑하는 작업. spec 원래 `mcp__notion__query_database` 류로 추정했었는데, 실제 가용 툴명은 `mcp__notion__notion-search` 같은 dash 표기였다. spec §10 을 그 자리에서 갱신.
 
-R0-C 가 가장 큰 단계였다. Notion 안에 OVERMIND parent page 신규 + 그 안에 DevLog DB + 19 필드 schema 를 한 번에 만들었다. parent page 는 `notion-create-pages` 의 parent 키 자체를 omit (시도해보니 빈 문자열 page_id 는 422 거부, parent 키 자체 생략하면 workspace-level 으로 자동 생성됨) 으로 해결. DB 는 `notion-create-database` 에 SQL DDL 한 줄로:
+R0-C 가 가장 큰 단계였다. Notion 안에 parent page 신규 + 그 안에 DevLog DB + 19 필드 schema 를 한 번에 만들었다. parent page 는 `notion-create-pages` 의 parent 키 자체를 omit (시도해보니 빈 문자열 page_id 는 422 거부, parent 키 자체 생략하면 workspace-level 으로 자동 생성됨) 으로 해결. DB 는 `notion-create-database` 에 SQL DDL 한 줄로:
 
 ```sql
 CREATE TABLE (
   "Log Title" TITLE,
   "Source Key" RICH_TEXT COMMENT 'Upsert key {PROJECT_KEY}:{YYYYMMDD}',
   "Date" DATE,
-  "Project" SELECT('HRC':blue, 'NM':green, 'OC':orange, 'SL':purple, 'WDD':pink),
+  "Project" SELECT('PROJECT_A':blue, 'PROJECT_B':green, 'PROJECT_C':orange, 'PROJECT_D':purple, 'PROJECT_E':pink),
   "Managed By" SELECT('script':blue, 'manual':green),
   "Manual Note" RICH_TEXT COMMENT 'User free note - never overwritten',
   ...
@@ -70,7 +67,7 @@ CREATE TABLE (
 
 Stage 1 변경 #1 — `/devlog` 스킬 본문에 STEP 0.5 (.pending 자동 재시도) + STEP 4 (Notion MCP push) 약 107 줄 instruction 을 추가하는 작업. Claude Code 의 글로벌 스킬은 `~/.claude/skills/<name>/SKILL.md` 또는 `~/.claude/commands/<name>.md` 위치인데, 나는 1차 patch 를 `commands/devlog.md` 에 적용했다. 그게 활성 본문이라고 알고 있었다 (예전 어딘가에서 본 듯한 인상).
 
-`/devlog HRC` 를 호출하니 첫 메시지가 이상했다. 본문에 STEP 0.5 / STEP 4 가 없었다. 호출 출력의 첫 줄을 다시 봤다.
+`/devlog PROJECT_A` 를 호출하니 첫 메시지가 이상했다. 본문에 STEP 0.5 / STEP 4 가 없었다. 호출 출력의 첫 줄을 다시 봤다.
 
 ```
 Base directory for this skill: ~\.claude\skills\devlog
@@ -93,23 +90,23 @@ AI 도구 활용 부분 정직 고백: 나는 1차 patch 위치를 Claude 에게
 
 ## R1 dog-fooding: search 0 → create 1, 2 MCP 호출 3초 안
 
-양쪽 patch 완료 후 `/devlog HRC` 재호출. 이번엔 본문에 STEP 0.5 + STEP 4 모두 활성. 본 회고 글의 대상 devlog 가 그대로 첫 row 가 됐다.
+양쪽 patch 완료 후 `/devlog PROJECT_A` 재호출. 이번엔 본문에 STEP 0.5 + STEP 4 모두 활성. 본 회고 글의 대상 devlog 가 그대로 첫 row 가 됐다.
 
 ```bash
 # STEP 4-1: Source Key search
-$ mcp__notion__notion-search query="HRC:20260519" \
-    data_source_url="collection://03a9e46b-..."
+$ mcp__notion__notion-search query="PROJECT_A:20260519" \
+    data_source_url="collection://..."
 {"results":[], "type":"workspace_search"}
 
 # STEP 4-3: 0건 → create
-$ mcp__notion__notion-create-pages parent.data_source_id="03a9e46b-..." \
-    properties={"Log Title":"[HRC] 2026-05-19", "Source Key":"HRC:20260519", ...}
-{"pages":[{"id":"365f17bd-...aa15", "url":"https://www.notion.so/365f17bd...aa15"}]}
+$ mcp__notion__notion-create-pages parent.data_source_id="..." \
+    properties={"Log Title":"[PROJECT_A] 2026-05-19", "Source Key":"PROJECT_A:20260519", ...}
+{"pages":[{"id":"...", "url":"https://www.notion.so/..."}]}
 ```
 
 search 1회 (0건) + create 1회 = 2 MCP 호출. 3초 예산 안 (정확한 latency 측정값은 없지만 체감상 1초 미만). 16 자동 필드 (Log Title / Source Key / Date / Project / Status / Summary / Issue / Decision / Next Action / Related URL / Source Path / First Push Source / Last Push Source / Synced At / Managed By + Category, Priority 2개는 omit) 가 정확히 매칭. 수동 3 필드 (Manual Note / Review Comment / Stakeholder Memo) 는 properties 에서 의식적 제외 — Managed By='manual' 정책의 핵심.
 
-Notion UI 에서 row 1개 가시화 확인. R1 DoD ("HRC /devlog → Notion row 1개 3초 내, Source Key 매칭") 통과. **본 Notion MCP devlog 자동화 의 첫 dog-fooding 이 동시에 R1 검증이 되는 흐름이 가능했던 건, 도메인·인프라 분리 spec 의 부산물이었다**.
+Notion UI 에서 row 1개 가시화 확인. R1 DoD ("PROJECT_A /devlog → Notion row 1개 3초 내, Source Key 매칭") 통과. **본 Notion MCP devlog 자동화 의 첫 dog-fooding 이 동시에 R1 검증이 되는 흐름이 가능했던 건, 도메인·인프라 분리 spec 의 부산물이었다**.
 
 후속 갱신 1줄로 devlog 본문 마지막 "다음 스텝" 의 R1 항목을 ✅ 통과로 변경. 메모리 4건 추가 (글로벌 스킬 위치 reference / DB 식별자 reference / Stage 1 운영 중 project / drift 정책 defer project) — 다음 세션 재발견 비용 0.
 
